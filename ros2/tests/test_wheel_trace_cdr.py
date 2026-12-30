@@ -4,8 +4,8 @@ from pathlib import Path
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from rclpy.serialization import serialize_message
 
-root=Path(__file__).resolve().parents[1]
-text=(root/'main/ros_messages.c').read_text()
+root=Path(__file__).resolve().parents[2]
+text=(root/'esp32/main/ros_messages.c').read_text(encoding='utf-8')
 keys=re.search(r'\*keys\[\]=\{([^}]+)\}',text).group(1)
 keys=re.findall(r'"([a-z0-9_]+)"', keys)
 lengths=[1,5,1,5,1,1,1,17,17,10,10,10,10,10,5,5,5,5,5,1,584]

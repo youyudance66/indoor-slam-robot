@@ -76,7 +76,7 @@ if [[ "$mode" == live-slam ]]; then
         fi
     done
     /opt/ros/humble/lib/slam_toolbox/async_slam_toolbox_node --ros-args \
-        --params-file "$here/../../config/slam_hand_push.yaml" \
+        --params-file "$here/../config/slam_hand_push.yaml" \
         -r /map:=/demo_nav/slam_raw_map -r /map_updates:=/demo_nav/slam_raw_map_updates \
         -p map_update_interval:=1.0 -p minimum_travel_distance:=0.06 \
         -p minimum_travel_heading:=0.12 -p occupancy_threshold:=0.20 > "$out/slam.log" 2>&1 &

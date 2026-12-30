@@ -15,7 +15,7 @@ from tf2_ros import Buffer, TransformListener
 
 class RobotFramesTest(unittest.TestCase):
     def test_mount_is_static_and_composes_at_the_original_odom_stamp(self):
-        tools = Path(__file__).resolve().parent
+        tools = Path(__file__).resolve().parents[1] / 'frames'
         mount = tools.parent / 'config' / 'laser_mount.yaml'
         with subprocess.Popen([sys.executable, '-B', str(tools / 'robot_tf.py'),
                                '--ros-args', '--params-file', str(mount)],

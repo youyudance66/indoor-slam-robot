@@ -25,8 +25,8 @@ from tf2_ros import Buffer, TransformListener
 from visualization_msgs.msg import Marker
 import yaml
 
-HERE = Path(__file__).resolve().parent
-PROJECT = HERE.parents[1]
+PROJECT = Path(__file__).resolve().parents[1]
+HERE = PROJECT / 'navigation'
 
 
 class Fixture(Node):
@@ -138,7 +138,7 @@ def main():
     children = []
     try:
         for name, command in (
-            ('tf', [sys.executable, '-B', str(HERE.parent/'robot_tf.py'), '--ros-args',
+            ('tf', [sys.executable, '-B', str(PROJECT/'frames'/'robot_tf.py'), '--ros-args',
                     '--params-file', str(PROJECT/'config/laser_mount.yaml')]),
             ('nav', ['bash', str(HERE/'run.sh'), 'live-slam' if online else 'live',
                      '-' if online else str(map_path), '--no-rviz', str(out), '--observe-only']),

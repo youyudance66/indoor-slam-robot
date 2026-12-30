@@ -1,7 +1,6 @@
 """Wireless preflight (default) or one supervised, continuous 100 mm forward trial."""
 import argparse
 from datetime import datetime
-from ipaddress import IPv4Address, IPv4Interface
 import json
 from pathlib import Path, PurePosixPath
 import shutil
@@ -10,34 +9,15 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
-NAV = HERE.parent / 'nav_follow_short_20261201'
-sys.path[:0] = [str(HERE.parents[1]/'tools'), str(NAV), str(HERE.parents[2]/'esp32_ros_lidar_wheeltrace'/'tools')]
+NAV = HERE / 'nav_follow_short_20261201'
+sys.path[:0] = [str(HERE.parents[1]/'bringup'), str(HERE.parents[1]/'bridge')]
 from check_live import CONTROL, LIDAR, PROJECT, WSL, as_wsl, shared_ros, wait_for
 from sequence import run_sequence
 from forward_stop import has_front_room
 from wireless_control import KEY_PATH, exchange
 
-HOST, ROBOT = '10.94.16.10', '10.94.16.96'
+from host_network import HOST, ROBOT, wsl_agent_address
 IMAGE = 'fe520e3c7a88f623c568eed4206a297c5d4ab9a56aa4a01a2c32c202f4c3445b'
-
-
-def wsl_agent_address():
-    """Use the current Windows–WSL internal subnet, independent of the robot hotspot."""
-    rows = subprocess.check_output([
-        'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
-        "Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'vEthernet (WSL)' -ErrorAction Stop | "
-        "ForEach-Object { '{0}/{1}' -f $_.IPAddress, $_.PrefixLength }",
-    ], text=True, timeout=12)
-    hosts = {IPv4Interface(row.strip()) for row in rows.splitlines() if row.strip()}
-    interfaces = json.loads(subprocess.check_output([*WSL, 'ip', '-j', '-4', 'address', 'show', 'up'], timeout=12))
-    subnets = [host.network for host in hosts if not host.ip.is_link_local and not host.ip.is_loopback]
-    own_ips = {host.ip for host in hosts}
-    candidates = {IPv4Address(addr['local']) for iface in interfaces for addr in iface.get('addr_info', ())
-                  if addr['scope'] == 'global'}
-    matching = [address for address in candidates - own_ips if any(address in subnet for subnet in subnets)]
-    if len(matching) != 1:
-        raise RuntimeError('Could not identify one WSL Agent IPv4 on the Windows internal WSL subnet')
-    return str(matching[0])
 
 
 def main():
@@ -50,6 +30,9 @@ def main():
     mounting.add_argument('--wheels-suspended', action='store_true',
                           help='left trial with both wheels off the floor and a local supervisor; identical interlocks')
     args = p.parse_args()
+    for dependency in (NAV/'transport_relay.py', NAV/'passive_observer.py', HERE/'forward_ros.py'):
+        if not dependency.is_file():
+            p.error('Archived trial requires local fixtures; see the diagnostics README')
     if args.left or args.wheels_suspended:
         p.error('The 100 mm image runner is only for supervised on-ground forward motion')
     supervised = args.on_ground_clear_local_supervisor

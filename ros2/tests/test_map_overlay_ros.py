@@ -100,7 +100,7 @@ def main():
     for key in ('ROS_DISCOVERY_SERVER', 'FASTRTPS_DEFAULT_PROFILES_FILE', 'FASTDDS_DEFAULT_PROFILES_FILE', 'CYCLONEDDS_URI'):
         os.environ.pop(key, None)
     os.environ.update(ROS_DOMAIN_ID='97', ROS_LOCALHOST_ONLY='1', RMW_IMPLEMENTATION='rmw_fastrtps_cpp')
-    here = Path(__file__).resolve().parent
+    here = Path(__file__).resolve().parents[1] / 'navigation'
     out = Path(tempfile.mkdtemp(prefix='ros-overlay-check.'))
     print(f'Fixture logs: {out}', flush=True)
     config = out/'params.yaml'

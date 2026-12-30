@@ -10,7 +10,7 @@ import re
 import sqlite3
 import sys
 
-PROBE = Path(__file__).resolve().parents[3] / 'esp32_lidar_probe' / 'tools'
+PROBE = Path(__file__).resolve().parents[1] / 'lidar'
 sys.path.insert(0, str(PROBE))
 from capture_lidar import decode_wire_datagram
 from scan_timing import decode_pipe_record

@@ -1,8 +1,8 @@
 # 常驻 Nav2：网页与 RViz 点击导航
 
-本文包含验收过程的诊断记录；提及的候选镜像和历史构建目录留在原验收环境。首次配置请从[仓库首页](../../../../README.md)开始，以下相对路径命令在仓库根目录执行。
+首次配置请从[仓库首页](../../README.md)和[上位机目录说明](../README.md)开始。下文命令在仓库根目录执行；历史候选镜像和原始验证日志保存在本地开发归档。
 
-双击项目根目录的 [start_web_nav.bat](../../../../start_web_nav.bat)，浏览器会打开本机导航台，默认显示键盘手动入口；进入后仍是自动导航，点「启用键盘手动」才切换。实车使用原手机热点，需要小车已上电并在可通行场地。如果已经刷过用于 RViz 点击导航的 ESP32 演示应用，换到网页不需要再刷。网页启动后不启动 RViz，也不依赖 WSLg 显示窗口。请通过脚本启动，直接打开 `web/index.html` 不会连接 ROS。
+双击项目根目录的 [start_web_nav.bat](../../start_web_nav.bat)，浏览器会打开本机导航台，默认显示键盘手动入口；进入后仍是自动导航，点「启用键盘手动」才切换。实车使用原手机热点，需要小车已上电并在可通行场地。如果已经刷过用于 RViz 点击导航的 ESP32 演示应用，换到网页不需要再刷。网页启动后不启动 RViz，也不依赖 WSLg 显示窗口。请通过脚本启动，直接打开 `web/index.html` 不会连接 ROS。
 
 ```powershell
 # 小车保持断电也能试：用预设房间模拟车端，运行真实 Nav2。
@@ -45,7 +45,7 @@
 
 实车启动后，导航状态、网页快照和 Nav2 日志在 WSL 本地生成，退出时复制到启动显示的 Windows `Demo logs` 目录；使能／停车票据继续走原来的 Windows 通道。
 
-在 WSL 的本目录可用 `unshare -Urn bash -c 'ip link set lo up; source /opt/ros/humble/setup.bash; python3 -B test_map_overlay_ros.py'` 验证静态图与两个代价地图的清除及恢复，无需接车。
+在 WSL 中可从仓库根目录运行 `unshare -Urn bash -c 'ip link set lo up; source /opt/ros/humble/setup.bash; python3 -B ros2/tests/test_map_overlay_ros.py'`，验证静态图与两个代价地图的清除及恢复。
 
 自动与手动两套隔离回归覆盖点击到点、Nav2 碰撞中止与快照、底板锁存、主动取消，以及反馈失鲜后停车和继续原目标。原 RViz 入口保留如下。
 
@@ -55,17 +55,15 @@
 
 ## RViz 入口
 
-只刷 ESP32 的演示候选应用。STM32、PID、手机热点保留原样。烧写前按先前的单电源接法，整车断电、ESP32 单独用 USB；烧写后拔 USB，恢复接线，再给整车上电。
+实车启动前，请按 [ESP32-S3 网关配置](../../esp32/README.md)准备匹配的固件和本机网络。
 
 ```powershell
-& '.\test\esp32_ros_lidar_static\build\click_nav_esp32_candidate_20261210\firmware\flash_app_local.ps1'
-# 烧写完成并恢复整车上电后再运行：
-python -B '.\test\esp32_ros_lidar_static\tools\click_nav\run_live.py' --confirm-demo-image
+python -B '.\ros2\navigation\run_live.py' --confirm-demo-image
 ```
 
 如果想让 RViz 独立于 PowerShell，可用同目录 `start_rviz.ps1`。它把导航进程与终端分开，RViz 仍用独立窗口显示，关闭时直接关 RViz。脚本会打印日志目录；`output.log` 中的 `Demo logs` 指向本次会话目录，其中 `events.jsonl` 记录 `ready` 和点击结果。
 
-若 **RViz 窗口标题**出现 `[WARN:COPY MODE]`，先保存其他 WSL 图形窗口里的工作，再双击 [repair_rviz_copymode.bat](../../../../repair_rviz_copymode.bat)（在 `ROS小车` 根目录）。它会结束当前导航会话、只重启 WSLg 并检查结果。看到恢复提示后，按原方式重开 RViz。如果脚本仍报告 COPY MODE，保存所有 WSL 工作后，在 PowerShell 给同一个 BAT 加 `/full` 参数；这会关闭全部 WSL 发行版的进程。
+若 RViz 窗口标题出现 `[WARN:COPY MODE]`，请先保存其他 WSL 图形窗口的工作，再使用本目录的 [repair_rviz_copymode.ps1](repair_rviz_copymode.ps1)。网页导航不依赖 WSLg。
 
 默认每次启动使用实时 SLAM，从车当前看到的范围重新建图，不加载保存的底图，也不需要 **2D Pose Estimate**。红箭头表示车身位置和朝向，橙色为实时雷达；**Navigation map** 是 SLAM 生成的导航地图，**Live obstacle costmap** 可显示当前导航障碍层。地图约每秒发布一次，移动车后逐步补画之前未看到的范围。
 
@@ -73,7 +71,7 @@ python -B '.\test\esp32_ros_lidar_static\tools\click_nav\run_live.py' --confirm-
 
 **Publish Point** 点在车尾方向 ±30° 内，且当前位置到目标的代价地图无阻挡时，优先倒车，`submitted` 事件显示 `travel: reverse`。侧方、需要绕障的路线及带朝向的 **2D Goal Pose** 仍走原控制器。倒车同样保留碰撞检查与失鲜停车。
 
-通信排查用 `start_web_nav.bat /link-idle`：小车上电且连接原手机热点，关闭旧会话，静置采集 45 秒后结束；只查询认证状态并接收数据，不发使能或运动指令。若故障只在导航时出现，可改用 `start_web_nav.bat /link` 正常进入网页。日志目录包含 Windows 雷达收包 `lidar_wire.txt`、双向 XRCE 转发时间和 Agent 探测类型 `xrce_timing.tsv`（不保存报文内容）、ROS `drift_bag`、Agent 重连日志和 `link_summary.json`。未加参数的演示入口不额外采集。 `link_summary.json` 的 `odom_session_recovery` 把会话关闭或更换、里程计断流和同时期仍收到的扫描对齐。新版按会话标识对齐 Agent 和 Windows 转发端口（WSL 可能改写端口），显示断流前后旧会话的探测请求、回应状态和 Windows 转发结果；转发成功只证明 Windows 已发出，不能证明 ESP32 收到。旧记录仍能分析会话重建，但不能补出报文类型。
+通信排查用 `start_web_nav.bat /link-idle`：小车上电且连接原手机热点，关闭旧会话，静置采集 45 秒后结束；只查询认证状态并接收数据，不发使能或运动指令。若故障只在导航时出现，可改用 `start_web_nav.bat /link` 正常进入网页。日志目录包含 Windows 雷达收包 `lidar_wire.txt`、双向 XRCE 转发时间和 Agent 探测类型 `xrce_timing.tsv`（不保存报文内容）、ROS `drift_bag`、Agent 重连日志和 `link_summary.json`。需要关闭链路采集时，可从仓库根目录运行 `python -B .\ros2\navigation\run_live.py --confirm-demo-image --web --auto-avoid`。 `link_summary.json` 的 `odom_session_recovery` 把会话关闭或更换、里程计断流和同时期仍收到的扫描对齐。新版按会话标识对齐 Agent 和 Windows 转发端口（WSL 可能改写端口），显示断流前后旧会话的探测请求、回应状态和 Windows 转发结果；转发成功只证明 Windows 已发出，不能证明 ESP32 收到。旧记录仍能分析会话重建，但不能补出报文类型。
 
 `/link` 同时用电脑的热点 IPv4 地址对该接口上的本地网关发低频探测，不查询公网，也不发小车控制指令。`hotspot_probe.tsv` 保存请求和返回的 Windows 时间，`link_summary.json` 的 `shared_ingress` 将雷达与 XRCE 入站重叠空档对应到同一时段的网关回执和停车目标。空档内有回执说明该路径在当时仍有响应；只有超时或缺了探针样本，不能单凭这一项认定手机故障。不支持网关回复或探针退出时不影响移动控制。
 
@@ -87,11 +85,11 @@ python -B '.\test\esp32_ros_lidar_static\tools\click_nav\run_live.py' --confirm-
 - 固件改用既有的通用线/角速度入口，去掉单轴试验锁和 1.35 / 3.25 s 试验窗口。车端 300 ms 指令期限、认证停车、UART 反馈和底板故障保护不变。全局和局部代价地图都使用雷达。车端最高 90 mm/s 和 0.65 rad/s 由演示桥限制，转弯时同时缩放两项，保留曲率。
 - 导航桥用传感器原始时间戳计算数据年龄。Nav2 已经发车时，里程计和雷达限值为 300/400 ms；起步、重新使能、手动和自动避障短退保留 260/350 ms。速度命令限值仍为 120 ms，传感器持续失鲜仍发零并请求认证 STOP。90 mm/s 下，新旧传感器门限差对应最多 4.5 mm 的名义额外行程，不含制动。
 - 参考 `czu963889306-dev/leap_ros2` 的源码索引和 `chuyun_ws`（`37604dff`）的 `lite_navigation.launch.py` / `lite_navigation_node.cpp`：节点常驻监听 `/goal_pose`，订阅里程计和雷达，用控制定时器输出 Twist。本车保留现有 ROS 2 Humble 和 STM32 协议，未移植别人的底板参数。
-- [转向对照日志](../../build/click_nav_turn_deadband_20261210/after.log)：小车静止时，Humble RPP 的旧限幅把原地转向反复压在 ±0.10 rad/s。现在起转可直接达到原有的 ±0.65 rad/s 上限，碰撞检查和停车条件保留；有模拟起步死区时，隔离的左、右、后方目标均到点。实车侧向转向待复验，无需刷固件。
-- [隔离验证日志](../../build/click_nav_esp32_candidate_20261210/isolated_demo.log)：真实 Nav2 与模拟车端，覆盖占用格拒绝、同一会话连续两次到点、切断里程计后取消并停车。随后实车日志已有成功到点，侧向转向仍待复验。
+- 转向对照：小车静止时，Humble RPP 的旧限幅把原地转向反复压在 ±0.10 rad/s。现在起转可直接达到原有的 ±0.65 rad/s 上限，碰撞检查和停车条件保留；有模拟起步死区时，隔离的左、右、后方目标均到点。实车侧向转向待复验，无需刷固件。
+- 隔离验证：真实 Nav2 与模拟车端，覆盖占用格拒绝、同一会话连续两次到点、切断里程计后取消并停车。随后实车日志已有成功到点，侧向转向仍待复验。
 
 ## 手机热点双端静置对照
 
-`start_web_nav.bat /gateway-pair` 在原热点下只读采集 135 秒，不发 ARM 或速度指令。需要临时诊断版 ESP32 应用：`../../build/hotspot_gateway_pair_20261213/README.md`。上电连网后尽快启动，ESP32 端探测持续约 3 分钟。`link_summary.json` 的 `esp_gateway_pair` 包含设备端采样、超时、RTT 和至少 120 ms 的两路入站空档；`window_coverage` 单独统计有 ESP32 探测估算覆盖的空档；旧固件会显示无设备端样本。
+`start_web_nav.bat /gateway-pair` 在原热点下只读采集 135 秒，不发 ARM 或速度指令。需要支持双端探测的 ESP32 诊断固件。上电连网后尽快启动，ESP32 端探测持续约 3 分钟。`link_summary.json` 的 `esp_gateway_pair` 包含设备端采样、超时、RTT 和至少 120 ms 的两路入站空档；`window_coverage` 单独统计有 ESP32 探测估算覆盖的空档；旧固件会显示无设备端样本。
 
-ESP32 停车诊断固件会以独立的 ROS 诊断报告回传最后一个驱动停车事件。`/link` 汇总中的 `vehicle_control_stops` 来自 `drive_stop.jsonl`，包含 ESP32 的原因、最后接收/接受速度指令与收到 STM32 应答距停车的时间，用车端事件时间与目标对齐；使用旧固件时该列表为空。此诊断不修改现有控制和恢复逻辑。构建及使用见 `../../build/esp32_control_stop_diag_20261213/README.md`。
+ESP32 停车诊断固件会以独立的 ROS 诊断报告回传最后一个驱动停车事件。`/link` 汇总中的 `vehicle_control_stops` 来自 `drive_stop.jsonl`，包含 ESP32 的原因、最后接收/接受速度指令与收到 STM32 应答距停车的时间，用车端事件时间与目标对齐；使用旧固件时该列表为空。此诊断不修改现有控制和恢复逻辑。

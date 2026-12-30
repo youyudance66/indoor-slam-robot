@@ -11,8 +11,8 @@ import time
 
 WSL = ['wsl.exe', '-d', 'Ubuntu-22.04', '--exec']
 PROJECT=Path(__file__).resolve().parents[1]
-CONTROL=PROJECT.parent/'esp32_ros_control'/'tools'
-LIDAR=PROJECT.parent/'esp32_lidar_probe'/'tools'
+CONTROL=PROJECT/'bridge'
+LIDAR=PROJECT/'lidar'
 RELAY_SECONDS = 42
 AGENT_SECONDS = 52
 
@@ -69,7 +69,7 @@ def main():
         agent, agent_log = start('agent', [*WSL, 'timeout', '--kill-after=3s', f'{AGENT_SECONDS}s',
             'bash', as_wsl(CONTROL/'run_agent.sh'), '18888'])
         wait_for(agent,agent_log,'running...',7)
-        relay, relay_log = start('relay', [sys.executable, '-B', str(PROJECT/'tools'/'xrce_relay.py'),
+        relay, relay_log = start('relay', [sys.executable, '-B', str(CONTROL/'xrce_relay.py'),
             '--agent', str(args.agent), '--bind', str(args.bind), '--source', str(args.source), '--seconds', str(RELAY_SECONDS)])
         wait_for(relay,relay_log,'Relay ready',4)
         relay_deadline = time.monotonic() + RELAY_SECONDS
@@ -78,7 +78,7 @@ def main():
         time.sleep(3)
         if args.tf_mount is not None:
             tf, tf_log = start('tf', [*WSL, 'timeout', '--preserve-status', '--signal=INT', '32s',
-                'bash', as_wsl(LIDAR/'run_scan.sh'), '--shared-ros', as_wsl(PROJECT/'tools'/'robot_tf.py'),
+                'bash', as_wsl(LIDAR/'run_scan.sh'), '--shared-ros', as_wsl(PROJECT/'frames'/'robot_tf.py'),
                 '--ros-args', '--params-file', as_wsl(args.tf_mount)])
             wait_for(tf, tf_log, 'Robot TF ready', 6)
             wait_for(tf, tf_log, 'Published stamped odom TF', 6)
@@ -91,7 +91,7 @@ def main():
             wait_for(slam, slam_log, 'Using solver plugin', 7)
             pose_path = out/'robot_pose.json'
             pose, _ = start('map_pose', shared_ros('timeout', '--kill-after=2s', '21s',
-                'python3', '-B', as_wsl(PROJECT/'tools'/'capture_map_pose.py'), '--out', as_wsl(pose_path)))
+                'python3', '-B', as_wsl(PROJECT/'diagnostics'/'capture_map_pose.py'), '--out', as_wsl(pose_path)))
             saver, _ = start('map_saver', shared_ros('timeout', '--kill-after=3s', '23s',
                 '/opt/ros/humble/lib/nav2_map_server/map_saver_cli', '-f', as_wsl(out/'static_local_map'),
                 '--free', '0.19',  # Preserve PGM gray (205) as unknown when Nav2 reloads.

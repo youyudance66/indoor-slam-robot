@@ -16,10 +16,11 @@ import webbrowser
 from retry_mailbox import read_json
 
 HERE = Path(__file__).resolve().parent
-PROJECT = HERE.parents[1]
-sys.path[:0] = [str(HERE.parent), str(PROJECT/'build'/'forward100_guarded_20261209')]
+PROJECT = HERE.parent
+sys.path[:0] = [str(PROJECT/'bringup'), str(PROJECT/'bridge')]
 from check_live import CONTROL, LIDAR, WSL, as_wsl, shared_ros, wait_for
-from run_forward import HOST, ROBOT, KEY_PATH, exchange, wsl_agent_address
+from host_network import HOST, ROBOT, wsl_agent_address
+from wireless_control import KEY_PATH, exchange
 
 
 # 启动实车前经独立认证控制口确认停车状态，启动流程本身不向车发送运动速度。
@@ -200,7 +201,7 @@ def main():
                                      as_wsl(CONTROL/'run_agent.sh'),'18888',ticket_dir])
         wait_for(agent,log,'running...',8)
         timing = ['--timing-log', str(out/'xrce_timing.tsv')] if a.record_link else []
-        relay, log = launch('relay',[sys.executable,'-B',str(HERE.parent/'xrce_relay.py'),
+        relay, log = launch('relay',[sys.executable,'-B',str(CONTROL/'xrce_relay.py'),
                     '--agent',ip,'--bind',a.host,'--source',a.robot,'--continuous',*timing])
         wait_for(relay,log,'Relay ready',4)
         if a.record_link:
@@ -221,7 +222,7 @@ def main():
         launch('scan',[sys.executable,'-B',str(LIDAR/'scan_windows.py'),'--bind',a.host,'--source',a.robot,
                        '--port','8889','--shared-ros','--continuous',*capture])
         trial_tf = ['-p', 'imu_trial:=true'] if a.imu_trial else []
-        launch('tf',shared_ros('python3','-B',as_wsl(HERE.parent/'robot_tf.py'),'--ros-args','--params-file',
+        launch('tf',shared_ros('python3','-B',as_wsl(PROJECT/'frames'/'robot_tf.py'),'--ros-args','--params-file',
                 as_wsl(PROJECT/'config'/'laser_mount.yaml'), *trial_tf))
         mode, map_arg = ('live', as_wsl(a.map)) if a.map else ('live-slam', '-')
         observation = ['--observe-only'] if a.observe_seconds else []

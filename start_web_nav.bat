@@ -51,7 +51,7 @@ if defined sim (
         echo /drift is available only for online mapping on the real car.
         exit /b 2
     )
-    python -B "%~dp0test\esp32_ros_lidar_static\tools\click_nav\run_web_sim.py" %keyboard% %avoid%
+    python -B "%~dp0ros2\navigation\run_web_sim.py" %keyboard% %avoid%
 ) else if defined observe (
     if defined avoid (
         echo /avoid requires navigation mode.
@@ -61,9 +61,9 @@ if defined sim (
         echo Observe-only mode does not accept keyboard options.
         exit /b 2
     )
-    python -B "%~dp0test\esp32_ros_lidar_static\tools\click_nav\run_live.py" %observe% %link% %gateway%
+    python -B "%~dp0ros2\navigation\run_live.py" %observe% %link% %gateway%
 ) else (
-    python -B "%~dp0test\esp32_ros_lidar_static\tools\click_nav\run_live.py" --confirm-demo-image --web %keyboard% %drift% %link% %avoid%
+    python -B "%~dp0ros2\navigation\run_live.py" --confirm-demo-image --web %keyboard% %drift% %link% %avoid%
 )
 set "status=%errorlevel%"
 if not "%status%"=="0" pause

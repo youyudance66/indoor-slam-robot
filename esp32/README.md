@@ -6,11 +6,11 @@
 
 | 文件 | 配置来源 |
 | --- | --- |
-| `wifi_credentials.generated.h` | [生成脚本](../test/esp32_ros_control/tools/prepare_credentials.py) 读取本地 JSON 的 `ssid` 和 `password`，生成 Wi-Fi 配置 |
+| `wifi_credentials.generated.h` | [生成脚本](tools/prepare_credentials.py) 读取本地 JSON 的 `ssid` 和 `password`，生成 Wi-Fi 配置 |
 | `ros_target.generated.h` | 在本地定义 `ROS_AGENT_ADDRESS` 和 `ROS_AGENT_PORT`，使地址和端口与上位机转发配置一致。雷达使用同一目标地址、独立 UDP 8889 端口 |
 | `wireless_key.generated.h` | 参考 [wireless_endpoint.c](main/wireless_endpoint.c) 导入由本地部署管理的操作密钥，ESP32 和上位机使用同一份密钥 |
 
-在电脑端，`run_live.py --host ... --robot ...` 可指定主机和小车地址；以本机实际分配的地址为准。上位机操作密钥路径见 [wireless_control.py](../test/esp32_ros_lidar_wheeltrace/tools/wireless_control.py) 的 `KEY_PATH`。Agent 的 WSL 目录可通过 `ROBOT_MICROROS_ROOT` 配置，默认布局见 [run_agent.sh](../test/esp32_ros_control/tools/run_agent.sh)。真实 Wi-Fi 配置 JSON 应存放在仓库外，生成的头文件和密钥不会入库。直接烧录前须先确认本机配置与实车匹配。
+在电脑端，`run_live.py --host ... --robot ...` 可指定主机和小车地址；以本机实际分配的地址为准。上位机操作密钥默认放在 `ros2/build/wireless_private/operator.key`，对应 [wireless_control.py](../ros2/bridge/wireless_control.py) 的 `KEY_PATH`。Agent 的 WSL 目录可通过 `ROBOT_MICROROS_ROOT` 配置，默认布局见 [run_agent.sh](../ros2/bridge/run_agent.sh)。真实 Wi-Fi 配置 JSON 应存放在仓库外，生成的头文件和密钥不会入库。直接烧录前须先确认本机配置与实车匹配。
 
 `tests/verify_epoch.c` 用主机 C 编译器验证校时状态逻辑：
 

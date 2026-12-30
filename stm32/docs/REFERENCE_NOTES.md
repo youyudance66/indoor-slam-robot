@@ -13,7 +13,7 @@ STBY在原型上直接接3.3V，不接PB5。软件实现ARM/DISARM停车，不�
 - 硬件原设计：imhaozi（立创账号 `32_haozi`）的[《泰山派ROS小车》](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)。原硬件页面标注 [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/)。本项目沿用底板的供电、电机驱动和编码器接线思路，增加 MPU6050，并改用 ESP32-S3 和 ROS 2 主机架构。
 - [TspRosCar STM32底板源码](https://gitee.com/imhaozi/TspRosCar/tree/master/2.Firmware/RosCarBase)（软件文件的许可另见下文）。
 - 核对commit：`64f53d8498ac2627431a8a10121ccecb82cc04e0`。
-- 同仓库 `2.Firmware/RosCarWs/src/base_ctrl_pkg/` 的launch参数。
+- [同仓库 ROS 1 上位机源码](https://gitee.com/imhaozi/TspRosCar/tree/master/2.Firmware/RosCarWs)：参考 `base_ctrl_pkg` 的差速运动学和初始几何参数，以及 `lidar_pkg` 的 M1C1 Mini 数据格式。
 - [STM32F103C8资料](https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html)、RM0008；本地CubeMX 6.15.0器件数据库。
 
 核对信息来自原型MCU/TB6612和电源原理图及STM32初始化/电机/编码器/电池源码。参考仓库下载内容保存在开发目录.reference，仅供核对，不打包为应用依赖。
@@ -21,6 +21,15 @@ STBY在原型上直接接3.3V，不接PB5。软件实现ARM/DISARM停车，不�
 2026-10-25按用户要求迁移到桌面ROS小车/mydesign并改用Keil5，参考用户本地 `2.Firmware/RosCarBase/MDK-ARM/RosCarBase.uvprojx` 的器件包、目标内存和ARM启动汇编。新建mydesign的Debug/Release/SelfTest三目标，编译现有App/Core/Drivers，不覆盖已经确认的控制和AA55协议。启动汇编直接复用原型ST文件并保留版权，栈由1KB调整为4KB；C8 scatter限制Flash64KB/RAM20KB。编译器采用本机ARM Compiler6.7，Arm C运行库禁用半主机，详见development/KEIL5_MIGRATION.md。
 
 2026-10-23再次核对硬件项目页说明与用户本地仓库的电机驱动、电源、充电、通信端口原理图，结果见[硬件复核记录](HARDWARE_RECHECK.md)。PA9=TX、PA10=RX与原图一致。U9绿灯实际接充电STAT，PB12/LED_G只有预留网络；已将应用状态指示改为无故障蓝、锁存故障红。用户随后明确选用MPU6050：沿用PB10/PB11及现有驱动，原型图不作为已经实装该器件的证据。
+
+### 源码参考与复用范围
+
+| 上游文件 | 本项目的处理 |
+| --- | --- |
+| `RosCarBase/Icode/motor.c`、`pid.c` | 参考电机与编码器的硬件映射和分轮测速方法。轮速闭环、输出限制和停车保护由本项目实现，控制周期与 PID 参数按本项目设计。 |
+| `RosCarBase/MDK-ARM/startup_stm32f103xb.s` | 沿用 ST 提供的启动汇编，保留原版权，将栈空间由 1 KiB 调整为 4 KiB。 |
+| `RosCarWs/src/base_ctrl_pkg/src/base_ctrl.cpp` | 参考双轮速度分配和轮差里程计的计算方法，在 STM32 中实现；实车几何参数以本项目配置为准。 |
+| `RosCarWs/src/lidar_pkg/src/m1c1_mini.cpp` | 参考雷达帧格式、采样值和距离相关的角度修正规则。当前由 [ESP32 串口网关](../../esp32/main/lidar_bridge.c)收包，上位机[解帧](../../ros2/lidar/capture_lidar.py)、[组帧](../../ros2/lidar/scan_stream.py)并[发布扫描](../../ros2/lidar/scan_ros.py)，未移植原 ROS 1 驱动。 |
 
 ## 3. 参数依据
 

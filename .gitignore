@@ -41,12 +41,7 @@ backups/
 managed_components/
 /esp32/build/
 
-# Author-provided runtime helpers preserved under the legacy directory name
-/test/*/build/
-!/test/esp32_ros_lidar_static/build/
-/test/esp32_ros_lidar_static/build/*
-!/test/esp32_ros_lidar_static/build/forward100_guarded_20261209/
-/test/esp32_ros_lidar_static/build/forward100_guarded_20261209/*
-!/test/esp32_ros_lidar_static/build/forward100_guarded_20261209/forward_stop.py
-!/test/esp32_ros_lidar_static/build/forward100_guarded_20261209/run_forward.py
-!/test/esp32_ros_lidar_static/build/forward100_guarded_20261209/sequence.py
+# ROS 2 runtime output and local deployment state
+/ros2/build/
+/ros2/diagnostics/legacy_forward/nav_follow_short_20261201/
+/ros2/diagnostics/legacy_forward/forward_ros.py

@@ -10,7 +10,7 @@ import webbrowser
 from web_server import Server
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent))
+sys.path.insert(0, str(HERE.parent/'bringup'))
 from check_live import WSL, as_wsl
 
 
