@@ -30,10 +30,6 @@
 
 ## 项目参考与致谢
 
-底盘电路参考 **imhaozi（立创账号 `32_haozi`）** 的[《泰山派ROS小车》](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)，主要参考了 STM32 底板的供电、TB6612FNG 电机驱动与编码器接线。感谢原作者分享硬件设计和源码。
-
-软件方面，参考了同一作者的 [TspRosCar 源码](https://gitee.com/imhaozi/TspRosCar)，包括 STM32 外设配置、编码器与电压采样参数、差速里程计，以及 M1C1 Mini 雷达的帧格式和角度修正规则。Keil 工程沿用了其中的 ST 启动汇编并保留原版权。轮速闭环与停车保护由本项目实现；本项目增加 MPU6050，使用 ESP32-S3 网关和 ROS 2，未移植原项目的 ROS 1 导航节点。具体范围见[参考说明](stm32/docs/REFERENCE_NOTES.md)。
-
-原硬件项目页面标注 [CC BY-NC 3.0（署名－非商业性使用）](https://creativecommons.org/licenses/by-nc/3.0/)；这是原项目页面的许可标注。ST HAL/CMSIS 随附各自的许可文件。
+感谢 **imhaozi（立创账号 `32_haozi`）** 分享[《泰山派 ROS 小车》硬件设计](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)（原硬件页面标注 [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/)）和 [TspRosCar 源码](https://gitee.com/imhaozi/TspRosCar)；本项目参考了底盘电路、外设配置、差速里程计和雷达协议。轮速控制、ESP32 网关和 ROS 2 上位机集成由本项目实现，具体参考与复用范围见[参考说明](stm32/docs/REFERENCE_NOTES.md)。
 
 原始采集日志、预编译固件和本机部署配置不随仓库分发。
