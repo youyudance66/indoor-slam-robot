@@ -22,14 +22,20 @@
 
 [上位机目录说明](ros2/README.md)列出了导航、雷达、通信桥、坐标变换、配置和测试的入口。
 
+## 项目一览
+
+<img src="docs/images/robot.jpg" alt="两轮差速小车实物" width="300">
+
+[网页导航和动态重规划截图](docs/project-preview.md)
+
 ## 运行与验证
 
 - **网页模拟**：在 Windows 上安装 Python 3 和命名为 `Ubuntu-22.04` 的 WSL 发行版，WSL 内准备 ROS 2 Humble 和 Nav2。从仓库根目录执行 `./start_web_nav.bat /sim /avoid`。模拟通过隔离网络启动，无需连接小车。
 - **实车导航**：先准备匹配的底板和网关固件，配置 [ESP32 和上位机网络](esp32/README.md)，在 WSL 准备 Nav2、SLAM Toolbox、micro-ROS Agent 环境。环境就绪后使用 `start_web_nav.bat`；默认启动网页并启用动态避障。`/link-idle` 只采集链路状态。
 - **底板离线验证**：在 `stm32` 目录运行 `./tools/workflow.ps1 -Action Doctor` 检查编译工具，然后运行 `./tools/workflow.ps1 -Action Verify`。构建使用 `-Action Build -Configuration Debug`，组合发布和打包使用 `-Action Release`。
 
+[复现指南](docs/reproduction.md)列出环境依赖、构建步骤和实车部署条件。
+
 ## 项目参考与致谢
 
 感谢 **imhaozi（立创账号 `32_haozi`）** 分享[《泰山派 ROS 小车》硬件设计](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)（原硬件页面标注 [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/)）和 [TspRosCar 源码](https://gitee.com/imhaozi/TspRosCar)；本项目参考了底盘电路、外设配置、差速里程计和雷达协议。轮速控制、ESP32 网关和 ROS 2 上位机集成由本项目实现，具体参考与复用范围见[参考说明](stm32/docs/REFERENCE_NOTES.md)。
-
-原始采集日志、预编译固件和本机部署配置不随仓库分发。
