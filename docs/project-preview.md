@@ -4,7 +4,7 @@
 
 实车由两轮差速底盘、STM32 底板、ESP32-S3 网关和顶部二维激光雷达组成。
 
-<img src="images/robot.jpg" alt="两轮差速小车实物" width="440">
+<img src="images/robot.jpg" alt="两轮差速小车斜侧视角" width="46%"> <img src="images/robot-second-view.jpg" alt="两轮差速小车另一角度" width="46%">
 
 ## 网页选点导航
 
