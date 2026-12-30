@@ -1,6 +1,6 @@
 # 室内激光 SLAM 自主导航两轮差速小车
 
-基于 **STM32F103C8T6、ESP32-S3 和 ROS 2 Humble** 的课程项目。小车用二维激光雷达在线建图，支持网页选点导航、键盘手动控制、动态重规划及条件允许时的短退避让。本仓库整理自通过课程验收的源码快照，包含对应工程文件和离线测试。
+这是一辆基于 **STM32F103C8T6、ESP32-S3 和 ROS 2 Humble** 的室内两轮差速小车。它使用二维激光雷达在线建图，支持网页选点导航、键盘手动控制、动态重规划，以及条件允许时的短退避让。仓库包含底板固件、网关和导航源码，以及构建配置和离线测试。
 
 ```text
 编码器 / MPU6050 → STM32（测速、里程计、轮速闭环）
@@ -20,7 +20,7 @@
 | ESP32-S3 网关 | [ESP-IDF 工程](esp32/CMakeLists.txt) · [构建配置](esp32/README.md) | 双串口收发、状态遥测、雷达转发、micro-ROS 和无线控制链路 |
 | ROS 2 与网页 | [启动脚本](start_web_nav.bat) · [导航入口](test/esp32_ros_lidar_static/tools/click_nav/run_live.py) · [网页源码](test/esp32_ros_lidar_static/tools/click_nav/web/) | LaserScan、TF、SLAM Toolbox、Nav2、浏览器显示与交互 |
 
-`test/` 沿用验收工程中的上位机目录名。它包含上位机运行源码，也包含测试；其中 `build/forward100_guarded_20261209/` 的三份 Python 文件是导航入口依赖的源码。
+`test/` 包含上位机运行源码和测试；其中 `build/forward100_guarded_20261209/` 下的三份 Python 文件是导航入口的运行依赖。
 
 ## 运行与验证
 
@@ -34,4 +34,4 @@
 
 本项目在底板上增加 MPU6050，采用 ESP32-S3 作为网关，由电脑运行 ROS 2 建图、导航和网页控制。底板固件的复用范围及实现差异见[参考说明](stm32/docs/REFERENCE_NOTES.md)。原硬件项目页面标注 [CC BY-NC 3.0（署名－非商业性使用）](https://creativecommons.org/licenses/by-nc/3.0/)；这是原项目页面的许可标注。ST HAL/CMSIS 随附各自的许可文件。
 
-课程报告、原始采集日志、预编译固件和本地部署配置留在原验收目录。
+原始采集日志、预编译固件和本机部署配置不随仓库分发。
