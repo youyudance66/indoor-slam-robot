@@ -1,0 +1,18 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <Sequence name="PlanOnceThenMaintain">
+      <!-- A new action always starts at the current pose, even for a retried goal. -->
+      <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+      <PipelineSequence name="MaintainValidRoute">
+        <!-- 约每秒四次检查前向路径；仍然有效就保留，失效才重新规划，减少相近路线间反复切换。 -->
+        <RateController hz="4.0">
+          <Fallback>
+            <IsPathValid path="{path}"/>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+          </Fallback>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath"/>
+      </PipelineSequence>
+    </Sequence>
+  </BehaviorTree>
+</root>

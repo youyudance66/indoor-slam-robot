@@ -1,0 +1,48 @@
+# CubeIDE and local workspaces
+/Debug*/
+/Release*/
+/.build-workspace/
+/.ioc-check/
+/.reference/
+/.metadata/
+*.launch
+
+# Generated output and historical copies
+/build/
+/artifacts/
+/archive/
+/backups/
+*.zip
+*.log
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.o
+*.d
+*.su
+*.cyclo
+
+# Host tools and machine-local settings
+*.exe
+*.dll
+__pycache__/
+*.py[cod]
+/tools/local.settings.json
+
+# Keil5 outputs and per-user debug/window settings
+/MDK-ARM/Objects/
+/MDK-ARM/Listings/
+/MDK-ARM/Objects-*/
+/MDK-ARM/Listings-*/
+/MDK-ARM/RTE/
+/MDK-ARM/DebugConfig/
+*.axf
+*.uvoptx
+*.uvguix.*
+*.uvprojx.bak
+*.uvoptx.bak
+*.dep
+*.lnp
+*.htm

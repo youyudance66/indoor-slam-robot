@@ -1,0 +1,10 @@
+robot_frames:
+  ros__parameters:
+    # Origin: midpoint of the drive axle projected onto the floor.
+    # Measured approximately after assembly; verify yaw with stationary targets.
+    laser_x_m: 0.0
+    laser_y_m: 0.0
+    laser_z_m: 0.10
+    # Rear-facing zero, corrected for the assembled mount by same-bag SLAM replay.
+    # Keep the angle correction here only; the LaserScan driver stays unchanged.
+    laser_yaw_deg: 170.0

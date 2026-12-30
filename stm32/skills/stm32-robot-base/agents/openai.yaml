@@ -1,0 +1,4 @@
+interface:
+  display_name: "STM32 双轮底板开发"
+  short_description: "STM32 HAL 底板开发、Keil5 构建与串口联调工作流"
+  default_prompt: "使用 $stm32-robot-base 维护当前底板工程，先检查环境和接线，再执行测试与构建。"

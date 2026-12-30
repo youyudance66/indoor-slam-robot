@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ROS 小车 · 导航台</title><link rel="stylesheet" href="view.css"><script src="view.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><div class="logo" aria-hidden="true">↗</div><div><span class="eyebrow">ROS 2 / NAV2</span><h1>小车导航台</h1></div></div>
+  <div class="badges"><span id="mode" class="tag">等待连接</span><span id="status" class="tag" role="status">等待数据</span><button id="full" type="button" title="Esc 退出全屏">全屏演示</button></div>
+</header>
+<main>
+  <section class="scene" aria-label="导航地图">
+    <div class="scene-head">
+      <div class="scene-heading"><span class="eyebrow">MAP VIEW</span><h2>导航地图</h2></div>
+      <div class="seg tools" role="group" aria-label="导航工具">
+        <button id="pan" type="button" aria-pressed="true">拖动地图</button><button id="point" type="button" aria-pressed="false">点击导航</button><button id="pose" type="button" aria-pressed="false" title="提交目标箭头；当前到点判定只校验位置">指定朝向</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="layer-picker" for="cost"><span>图层</span><select id="cost"><option value="off">仅基础地图</option><option value="local">局部代价地图</option><option value="global">全局代价地图</option></select></label>
+      <div class="view-tools">
+        <div class="seg" role="group" aria-label="旋转地图"><button id="rotLeft" type="button" aria-label="逆时针旋转 15 度" title="逆时针旋转 15°">↶</button><button id="rotRight" type="button" aria-label="顺时针旋转 15 度" title="顺时针旋转 15°">↷</button></div>
+        <div class="seg" role="group" aria-label="缩放和居中"><button id="zoomOut" type="button" aria-label="缩小地图">−</button><button id="zoomIn" type="button" aria-label="放大地图">＋</button><button id="fit" type="button">居中到车身</button></div>
+      </div>
+    </div>
+    <div id="stage">
+      <canvas id="map" aria-label="地图、车身、雷达和规划路线"></canvas>
+      <div class="map-labels"><span id="snapshotFlag" hidden></span><span id="layerStatus" hidden></span></div>
+      <button id="north" class="compass" type="button" aria-label="重置地图朝向，地图正 Y 朝上" title="点此恢复 +Y 朝上">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><g id="compassNeedle"><path d="M18 7l5 14-5-2-5 2z"/><path class="axis-tail" d="M18 29l-4-9 4 2 4-2z"/></g></svg><span id="bearing">0°</span>
+      </button>
+      <div id="blank">正在等待地图</div><div class="coords" id="coords">MAP · m</div>
+    </div>
+    <div class="legend"><span><i class="car"></i>车身</span><label title="橙色线圈表示扫描时的车身位置和朝向"><input id="scan" type="checkbox" checked><i class="scan"></i>雷达与采样位姿</label><label><input id="plan" type="checkbox" checked><i class="plan"></i>路线</label><label><input id="arc" type="checkbox" checked><i class="arc"></i>预测弧</label><span class="gesture">滚轮缩放 · 右键拖动</span></div>
+  </section>
+  <aside>
+    <section class="panel control" aria-labelledby="controlTitle">
+      <div class="eyebrow">VEHICLE</div><h2 id="controlTitle">小车状态</h2><p id="instruction">等待地图、定位与反馈就绪。</p>
+      <div id="faultBanner" class="alert fault" role="alert" hidden><strong id="faultTitle"></strong><p id="faultHelp"></p></div>
+      <div id="restartBanner" class="alert restart" role="status" hidden><strong id="restartTitle">停车未确认</strong><p id="restartHelp"></p></div>
+      <div class="metrics"><div><small>当前目标</small><strong id="goal">—</strong></div><div><small>底板状态</small><strong id="base">—</strong></div><div><small>雷达数据年龄</small><strong id="age">—</strong></div><div><small>里程计数据年龄</small><strong id="odomAge">—</strong></div><div class="battery-metric"><small>电池电压</small><strong id="battery">—</strong><small id="batteryNote">等待反馈</small></div></div>
+      <div id="manualPanel" class="manual-panel" hidden><button id="manualToggle" type="button" aria-pressed="false" disabled>启用键盘手动</button>
+        <p id="manualHelp">↑↓ 前进／后退 · ←→ 原地转向 · 松键停车</p>
+        <p id="manualStatus" role="status" hidden></p></div>
+      <div class="actions"><button id="retry" class="accent" type="button" hidden>继续原目标</button><button id="cancel" class="danger" type="button" disabled>取消目标 / 停车</button></div><p id="notice" role="status" hidden></p>
+    </section>
+    <section class="panel diagnostics"><div class="eyebrow">LAST OUTCOME</div><h2>最近结果</h2><p id="result" aria-live="polite">暂无到点或中止记录。</p><p id="resultDetail" hidden></p><div class="snapshot-area"><p id="collisionText">停车现场快照</p><div class="actions snapshots"><button id="collision" type="button" disabled>预测碰撞</button><button id="faultSnapshot" type="button" disabled>底板故障</button></div></div></section>
+    <section class="panel event-panel"><div class="eyebrow">ACTIVITY</div><h2>最近事件</h2><ul id="events"></ul></section>
+  </aside>
+</main>
+<footer>旋转只改变画面朝向 · 结束导航请在启动窗口按 Ctrl+C</footer>
+</body></html>

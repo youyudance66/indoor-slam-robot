@@ -1,0 +1,21 @@
+# Use sensor QoS so replay capture also receives best-effort topics.
+/scan: &sensor
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 20
+/odom: *sensor
+/imu/data_raw: *sensor
+/diagnostics: *sensor
+/robot_probe/heartbeat: *sensor
+/tf_static:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 100
+
+/demo_nav/slam_raw_map:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
