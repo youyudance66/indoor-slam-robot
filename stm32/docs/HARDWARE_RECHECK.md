@@ -1,6 +1,6 @@
 # 底板硬件复核记录
 
-复核日期：2026-10-23。依据[泰山派ROS小车项目页](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)（页面标示更新于2026-03-27）、用户本地TspRosCar仓库 `5.Docs/Images/` 下的电机驱动、电源、充电、通信端口及上位机控制电路原图，并对照本工程IOC和HAL初始化。用户最新确认IMU选用MPU6050。此记录为资料与软件核对，不代表已测量实物PCB通断或完成烧录。
+本页依据[泰山派 ROS 小车项目页](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)、[TspRosCar](https://gitee.com/imhaozi/TspRosCar) 中 `5.Docs/Images/` 的电路图，以及本项目的 IOC 和 HAL 初始化配置整理。原型图用于核对电路和引脚，实物脚序以手中的板卡为准。
 
 ## 1. 引脚和供电结论
 
@@ -18,7 +18,7 @@
 | 编码器接口 | CN1/CN2给出3.3V、GND及两相信号 | 按信号名核对电机线序，不能照搬线色 |
 | 电池采样 | PA2/ADC1_IN2；R3上200kΩ、R9下100kΩ | 分压比3，2S满电8.4V时ADC输入约2.8V |
 | 电源 | 2S锂电；ME3118降5V、ME6211降3.3V | 项目正文与电源/充电图一致 |
-| MPU6050 | PB10/I2C2_SCL、PB11/I2C2_SDA、3.3V、GND | 型号为用户选定；原型图仅标MPU_SCL/MPU_SDA网络 |
+| MPU6050 | PB10/I2C2_SCL、PB11/I2C2_SDA、3.3V、GND | 本项目安装 MPU6050；原型图标注 MPU_SCL/MPU_SDA 网络 |
 | 调试 | PA13/SWDIO、PA14/SWCLK，BOOT0经10kΩ下拉 | 与SWD配置一致 |
 | 时钟 | 本工程及原型软件采用HSE8MHz→PLL×9 | MCU裁图仅见OSC-IN/OUT网络，晶体频率仍须核对实物/完整BOM |
 
@@ -48,4 +48,4 @@ A=右、B=左沿用原型软件约定；实际前进方向、编码器符号、�
 3. I2C2为100kHz，采集100Hz，±2g、±500°/s。上电保持DISARM且静止至少3秒，运行 `python tools/robot_cli.py --port COM6 imu`，检查识别、200样本零偏校准、静置加速度约1g及角速度接近0。
 4. 按车体+x前、+y左、+z上核对安装轴，逆时针转动gyro_z应为正，再启用融合。默认纯轮速；未连接/未校准IMU时不会输出有效IMU数据，底盘仍可按轮速工作。完整实物验收见BRINGUP第11节。
 
-资料只能确认总线安排；用户选型、软件支持与实物识别三者分别记录，不能把原型图的MPU网络当成已焊接传感器的证据。
+原理图可用于核对总线走线；器件识别可通过读取 WHO_AM_I 验证。

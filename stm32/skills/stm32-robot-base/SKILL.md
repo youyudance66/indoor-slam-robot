@@ -5,7 +5,7 @@ description: Use when maintaining the mydesign STM32F103C8T6 robot base, changin
 
 # STM32 双轮底板开发
 
-适用于带有 `App/`、`Core/`、`MDK-ARM/mydesign.uvprojx` 和 `tools/workflow.ps1` 的本项目。先定位用户指定的工程根目录，读取其 AGENTS.md 和 README；接线、参数、协议以当前工程及用户最新说明为准。当前入口为Keil5，旧CubeIDE元数据只作历史保留；不要按旧路径继续开发。本skill不预设ESP32/ROS开发任务。
+适用于带有 `App/`、`Core/`、`MDK-ARM/mydesign.uvprojx` 和 `tools/workflow.ps1` 的本项目。从 STM32 工程根目录读取 AGENTS.md 和 README；按工程文档核对接线、参数和协议。构建入口为 Keil5。本skill不预设ESP32/ROS开发任务。
 
 ## 开发入口
 
@@ -37,7 +37,7 @@ description: Use when maintaining the mydesign STM32F103C8T6 robot base, changin
 
 TB6612 STBY硬接3.3V，PB5不是软件使能。ARM/DISARM和急停通过PWM及方向停车。暂停CPU可能保留PWM，不能把调试暂停当停车。历史阶段1的PA8/PA11 PWM方案不适用于当前板。若用户改变板型，应先核对真实接线，再有意识更新校验规则和文档，不强套原型引脚。
 
-USART1固定PA9/TX、PA10/RX，X2的1/2/3/4脚依次5V/TX/RX/GND。用户选定MPU6050，PB10/SCL、PB11/SDA，自动探测0x68/0x69、WHO=0x68。红PB13、蓝PB14低有效；绿灯连接充电STAT，不接PB12，不能用绿灯判断ARM。
+USART1固定PA9/TX、PA10/RX，X2的1/2/3/4脚依次5V/TX/RX/GND。MPU6050，PB10/SCL、PB11/SDA，自动探测0x68/0x69、WHO=0x68。红PB13、蓝PB14低有效；绿灯连接充电STAT，不接PB12，不能用绿灯判断ARM。
 
 参数/电池资料见工程 `docs/REFERENCE_NOTES.md`；烧录、架空校准、PID/几何标定和保护实测见 `docs/BRINGUP.md`；载荷字段及黄金帧见 `docs/PROTOCOL.md`。正常固件是AA55二进制协议，Hello World仅在独立selftest固件中直接输出ASCII。
 

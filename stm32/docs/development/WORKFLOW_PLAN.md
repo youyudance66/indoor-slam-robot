@@ -4,7 +4,7 @@
 
 设计：Core/和Drivers/保持工具链约定；自定义代码移到App/Inc、App/Src；tests/host、tests/python存测试源码；build/存本机输出，artifacts/firmware和artifacts/packages存交付；旧工程集中archive/。CubeIDE仍在根目录导入。
 
-约束：不修改电机接线、协议或控制行为；不烧录；不改变全局Git设置；不删除历史文件；不自动推送远程。当前用户已同意初始化本地Git。
+约束：构建与打包流程不改变底板接线、协议或控制行为，也不会执行烧录。
 
 - [x] 建立main基线与chore/engineering-workflow分支。
 - [x] 移动应用/测试源码及历史文件，同步.cproject、测试与文档路径。

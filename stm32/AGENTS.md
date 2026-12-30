@@ -1,11 +1,11 @@
 # STM32底板工程约定
 
-当前开发目录是C:/Users/LLL/Desktop/ROS小车/mydesign；D:/FreeRTOS Worksapce/mydesign只保留迁移备份。后续命令显式使用新目录，避免在旧工程继续修改。
+本文件适用于 `stm32/` 底板工程。维护脚本从该目录运行。
 
 ## 代码与硬件
 
 - 当前只维护STM32F103C8T6/HAL底板；用户代码放App/Inc和App/Src，CubeMX生成代码在Core，ST库在Drivers。不要把业务代码移进厂商库。
-- 以用户最新硬件说明和README为准：A=右轮，PWM PA6/TIM3_CH1；B=左轮，PWM PB0/TIM3_CH3；方向右PA4/PA3、左PA5/PA7；编码器右TIM2 PA0/PA1、左TIM4 PB6/PB7。
+- 底板引脚与 README 保持一致：A=右轮，PWM PA6/TIM3_CH1；B=左轮，PWM PB0/TIM3_CH3；方向右PA4/PA3、左PA5/PA7；编码器右TIM2 PA0/PA1、左TIM4 PB6/PB7。
 - STBY硬接3.3V，PB5不是使能线。不能重新套用历史PA8/PA11方案。几何参数/PID起始值不代表实车校准结果。
 - 当前使用Keil5/ARM Compiler6.7，入口MDK-ARM/mydesign.uvprojx；Debug/Release/SelfTest三目标独立输出。STM32CubeIDE元数据仅作历史保留，不是构建依赖。
 - Core内保留USER CODE集成；CubeMX再生选MDK-ARM V5，检查三个目标App分组和App/Inc头路径、main应用调用、TIM1/USART1/I2C2_EV/ER中断入口、64KB scatter与4KB栈。USART1优先级0、控制1、I2C2事件/错误2；IMU周期批量接收使用中断及持久缓冲区。不编译GCC启动/syscalls/sysmem；控制ISR不得引入阻塞串口、ADC轮询或I2C访问。

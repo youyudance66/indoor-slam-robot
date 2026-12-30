@@ -25,7 +25,7 @@ mydesign/
 └─ archive/                                      原工程和历次交付（忽略）
 ```
 
-当前目录为桌面ROS小车/mydesign，Keil入口是MDK-ARM/mydesign.uvprojx；MDK-ARM/Objects-<目标名>及Listings-<目标名>为忽略的编译输出。根目录Debug/Release、.build-workspace、.ioc-check为旧CubeIDE输出，保留但不再使用。原D盘目录保留迁移时备份，不再作为开发位置。
+Keil 入口为 [`MDK-ARM/mydesign.uvprojx`](../../MDK-ARM/mydesign.uvprojx)。`MDK-ARM/Objects-<目标名>/` 和 `MDK-ARM/Listings-<目标名>/` 是不纳入版本管理的编译输出。
 
 ## 2. 边界
 

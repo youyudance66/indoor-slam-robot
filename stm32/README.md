@@ -1,8 +1,6 @@
 # STM32F103C8T6 双轮底板固件
 
-STM32 底板软件包含双轮 PID 速度闭环、差速运动学、里程计、USART1 二进制通信、电池检测和停车保护，以及 MPU6050 驱动、姿态互补滤波、可切换的轮速/陀螺仪融合。固件1.1.0，无RTOS；提供 ESP32 micro-ROS 网关所需的命令有效期、采样时戳和 SI 单位接口。ESP32/WSL2端程序由后续开发接入，STM32不运行micro-ROS。
-
-**接线采用用户最新确认的原型底板。PWMA=PA6，PWMB=PB0；第一阶段 PA8/PA11 PWM、PB0/PB1 方向及 PB5 使能的方案已被替换。** 历史阶段1文档只作存档，不能用于当前接线。
+STM32 底板在裸机上运行双轮 PID 速度闭环、差速运动学、里程计、USART1 二进制通信、电池检测、停车保护和 MPU6050 数据处理。[ESP32 网关](../esp32/README.md)负责对接 ROS 2，STM32 提供带采样时戳的遥测和带有效期的速度命令接口。
 
 ## 1. 核对实际硬件
 
@@ -18,18 +16,18 @@ STM32 底板软件包含双轮 PID 速度闭环、差速运动学、里程计、
 | 电池采样 | PA2 / ADC1_IN2 | 上200kΩ、下100kΩ，分压比3；2S锂电 |
 | ESP32网关 / 台架上位机 | PA9/TX、PA10/RX / USART1 | 115200、8N1、中断收发 |
 | 状态灯 | PB13红、PB14蓝；绿灯接充电STAT | 低有效；故障红，无故障蓝；PB12/LED_G为预留网络 |
-| 六轴IMU（用户选定MPU6050） | PB10/SCL、PB11/SDA / I2C2 | 100kHz；自动探测0x68/0x69，WHO=0x68，100Hz采样 |
+| 六轴 IMU（MPU6050） | PB10/SCL、PB11/SDA / I2C2 | 100kHz；自动探测0x68/0x69，WHO=0x68，100Hz采样 |
 | 控制节拍 | TIM1 更新中断 | 10ms，PSC=7199、ARR=99 |
 | 系统时钟 | HSE 8MHz → PLL×9 | SYSCLK72MHz；APB1 36MHz、定时器72MHz |
 | 下载调试 | PA13/SWDIO、PA14/SWCLK | Serial Wire；SysTick为HAL时基 |
 
-验证点：原型电机、编码器、串口及电源接线与表格一致；B轮编码器使用 TIM4。MPU6050是用户确认的选型，原型图仅给出其总线网络。TB6612 的 STBY 没有软件控制线，协议 ARM/DISARM 通过 PWM 和方向实现软件启停，无法切断硬件使能。连接器脚位和复核依据见[硬件复核记录](docs/HARDWARE_RECHECK.md)。
+TB6612 的 STBY 直接接 3.3 V。协议 ARM/DISARM 通过 PWM 和方向引脚控制电机输出。连接器引脚和原理图依据见[硬件说明](docs/HARDWARE_RECHECK.md)。
 
-2026-11-06台架记录：两轮手转车体前进方向时编码器计数均增加，编码器符号保持+1。首次正速度驱动时右轮反馈为负并触发0x0100停车，因此新增独立的电机极性配置：左+1、右-1。新版正反50mm/s、各1秒测试中，用户确认两轮方向正确、蓝灯保持，结束后查询确认已DISARM、两轮PWM及轮速均为0。后退5秒采样的最后2秒平均遥测轮速左-49.6、右-49.1mm/s，全程faults=0；右侧起转偏晚，响应仍待调校。该结果基于名义CPR/轮径，转向、起步同步、前进稳定速度及实际速度精度仍待实测。
+编码器以车体前进为正；电机输出极性与编码器计数方向分别配置。更换电机或线束后，按[烧录与联调指南](docs/BRINGUP.md)复核。
 
 ## 2. 用Keil5打开并编译
 
-当前工程目录：`C:\Users\LLL\Desktop\ROS小车\mydesign`。原D盘目录保留为迁移备份，后续在本目录开发。环境：**Keil µVision5 / MDK 5.24a**、**ARM Compiler 6.7**、**Keil.STM32F1xx_DFP 2.2.0**，HAL/CMSIS使用已随工程提供的STM32Cube FW_F1 **V1.8.7**。构建不依赖STM32CubeIDE；CubeMX仅在修改外设配置时可选使用。
+构建工具：**Keil µVision5 / MDK 5.24a**、**ARM Compiler 6.7**、**Keil.STM32F1xx_DFP 2.2.0**，HAL/CMSIS使用已随工程提供的STM32Cube FW_F1 **V1.8.7**。构建不依赖STM32CubeIDE；CubeMX仅在修改外设配置时可选使用。
 
 1. 双击 `MDK-ARM/mydesign.uvprojx`；首次在Pack Installer确认安装STM32F1xx_DFP。此文件是工程入口，不能直接打开参考项目的RosCarBase.uvprojx替代它。
 2. 在目标下拉框选择 `Debug`（正常应用）、`Release`（发布应用）或 `SelfTest`（独立Hello World/PWM/编码器自检），执行 `Project → Rebuild all target files`。各目标输出独立，不能用SelfTest驱动闭环。
@@ -43,7 +41,7 @@ PowerShell 入口：
 # 自动定位失败时增加：-KeilPath '你的Keil安装目录'
 ```
 
-验证点：`0 Error(s), 0 Warning(s)`；原生AXF/HEX在 `MDK-ARM/Objects-<目标名>/`。脚本另导出 `artifacts/firmware/` 下AXF、HEX、BIN及构建证据，并检查向量、容量与半主机陷阱。正常运行推荐 `artifacts/firmware/mydesign-release.hex`，BIN基址 `0x08000000`。实际结果见 [BUILD_REPORT.md](BUILD_REPORT.md)。
+验证点：`0 Error(s), 0 Warning(s)`；原生AXF/HEX在 `MDK-ARM/Objects-<目标名>/`。脚本另导出 `artifacts/firmware/` 下AXF、HEX、BIN及构建证据，并检查向量、容量与半主机陷阱。正常运行推荐 `artifacts/firmware/mydesign-release.hex`，BIN基址 `0x08000000`。完整构建和验证步骤见[开发工作流](docs/development/WORKFLOW.md)。
 
 ## 3. 检查 CubeMX 配置
 
@@ -86,15 +84,15 @@ python tools/robot_cli.py --port COM6 stop
 | `tools/robot_cli.py` | STM32串口测试客户端；支持离线生成HEX帧 |
 | `tools/test.ps1`、`tests/` | 主机控制/协议测试和真实应用适配层的模拟HAL测试 |
 
-闭环默认轮径54.4mm、轮距110mm、输出轴1400计数/圈，来自原型参数，必须实车标定。PID初值 `Kp=1、Ki=2、Kd=0` 仅作调试起点，不代表已经达到速度误差<5%和1秒响应指标。最大线速度0.8m/s、轮速1.2m/s、加速度0.8m/s²、占空比95%。
+当前固件使用 45 mm 等效轮径、102.5 mm 轮距和每输出轴转 1400 个编码器计数，见 [`robot_config.h`](App/Inc/robot_config.h)。更换轮胎或底盘后应重新标定。轮速控制默认使用 PI：左轮 `Kp=1.0`，右轮 `Kp=1.2`，两轮 `Ki=2.0`、`Kd=0`；实际速度精度和响应时间应独立测量。最大线速度0.8m/s、轮速1.2m/s、加速度0.8m/s²、占空比95%。
 
 保护包括：500ms无有效速度指令停车、主循环失联/控制超时、急停锁存、堵转、编码器方向/跳变异常、低压和采样故障、RX溢出停车。默认电池告警7.0V、低于6.4V持续300ms锁存停车；故障消除且DISARM/停稳后显式清除。原型STBY始终高，调试器暂停CPU时PWM外设可能继续运行，应先DISARM再暂停或断开电机功率。
 
 ## 6. 接口与交付边界
 
-[通信协议](docs/PROTOCOL.md)定义命令、字段单位、故障位、ACK、IMU/MOTION遥测及网关会话/序号/绝对有效期。沿用AA55累加和与原有v1帧，新功能使用新命令，不兼容原型ROS短帧。[ESP32 micro-ROS对接契约](docs/ESP32_MICROROS.md)给出WSL2→Agent→ESP32→STM32的消息映射、坐标、时戳、断连与重连处理；本轮不生成ESP32工程。
+[通信协议](docs/PROTOCOL.md)定义命令、单位、故障位、ACK、遥测和网关会话。[网关接口](docs/ESP32_MICROROS.md)列出串口接线、ROS 2 消息映射和超时处理。
 
-[参考与设计记录](docs/REFERENCE_NOTES.md)说明本地原型复用及与泰山派版本的差异。[需求与验收矩阵](docs/STM32_ACCEPTANCE.md)对应整个STM32任务。实物烧录、PID/几何/IMU安装标定、波形/电流与30分钟运行尚待实车验收，不能用主机模拟替代。
+[参考来源](docs/REFERENCE_NOTES.md)说明原设计与源码复用范围。[验证清单](docs/STM32_ACCEPTANCE.md)列出软件检查与实车验证项目。
 
 IMU缺失不阻止底盘运行；上电静止DISARM约2秒完成零偏校准。默认纯轮速里程，确认安装轴后才选择融合；六轴yaw是相对积分，不能提供绝对航向。所有配置/PID及融合选择均有明确入口，RAM修改复位恢复默认。
 

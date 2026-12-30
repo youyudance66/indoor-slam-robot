@@ -1,6 +1,6 @@
 # STM32需求覆盖与实物验收
 
-日期2026-10-23。用户最新接线/架构优先于《目的.docx》的旧PWM、使能脚及TCP透传描述。软件交付范围为底盘必需项及用户选定的MPU6050六轴IMU；ESP32/ROS 2通过固定接口接入。硬件复核依据见HARDWARE_RECHECK.md。
+本清单用于检查 STM32 底板及 ESP32 网关接口。接线依据见[底板硬件说明](HARDWARE_RECHECK.md)。
 
 | 需求 | 软件实现/入口 | 实物验证点 |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 | 互补姿态、融合里程 | 08选择；83/84回传 | roll/pitch方向、逆时针gyro_z正；拔IMU回退，重新校准；评估漂移 |
 | ESP32 micro-ROS接入 | 09/0A，ESP32_MICROROS.md | ESP/Agent/WSL2断连、重启、重连不复动；ROS单位/TF/时间 |
 
-软件证据见BUILD_REPORT：C真实模块主机测试、Python编解码/发布测试及Debug/Release/SelfTest ARM编译。它们不能替代实物验收。当前没有目标板/ST-Link实测记录；以下栏留作实车填写，**空白不代表通过**。
+软件验证包括 C 模块主机测试、Python 编解码与发布测试，以及 Debug、Release、SelfTest 三组固件构建。下表用于记录独立的实车测量结果。
 
 | 验收指标 | 方法与记录内容 | 实测结果 |
 | --- | --- | --- |

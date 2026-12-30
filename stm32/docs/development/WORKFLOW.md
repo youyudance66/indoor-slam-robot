@@ -51,7 +51,7 @@ Release依次执行Verify、SelfTest、Release、Debug，最后校验并打包�
 - 包内`mydesign/PACKAGE_SHA256SUMS.txt`，逐文件校验已执行
 - `build/logs/build-*.log`，以及host-tests.log
 
-包内只带三份正式文本构建日志和Keil必要源配置，排除uVision原始HTML、许可信息、窗口/探针设置、旧CubeIDE元数据和GCC固件。旧v2包在archive/stm32-v2。本轮保留tools/build.ps1/test.ps1/robot_cli.py入口，原package.py也可直接运行。工程移动后的本机旧目录和Git历史均保留，详见KEIL5_MIGRATION.md。
+发布包包含 Keil 工程所需的源码与配置、固件和文本构建日志。个人 IDE 设置、探针配置和临时编译文件不会打包。Keil 配置见[构建说明](KEIL5_MIGRATION.md)。
 
 ## 4. 安装与使用skill
 
@@ -89,4 +89,4 @@ python tools/robot_cli.py --port COM6 gateway-drive --v 50 --seconds 2
 
 电机通电前按[BRINGUP](../BRINGUP.md)架空检查编码器符号和电压。Release成功只证明软件构建/主机测试/包一致性，不证明实车已经通过精度和可靠性指标。
 
-1.1.0的MPU/融合与网关命令见[PROTOCOL](../PROTOCOL.md)；后续ESP开发先读[ESP32_MICROROS](../ESP32_MICROROS.md)，保留AA55接口，切勿在STM32控制ISR中加入ROS或I2C事务。完整STM32需求与待实测项见[验收矩阵](../STM32_ACCEPTANCE.md)。IMU缺失应通过无效标志报告并回退轮速，不能阻止必需底盘功能；安装方向/零偏校准完成前保持默认轮速模式。
+IMU、融合及网关命令见[通信协议](../PROTOCOL.md)和[ESP32 网关接口](../ESP32_MICROROS.md)。STM32 控制中断中不得执行 ROS 或 I2C 事务。缺少 IMU 或数据失效时回退轮速里程；启用融合前先核对安装轴和零偏。
