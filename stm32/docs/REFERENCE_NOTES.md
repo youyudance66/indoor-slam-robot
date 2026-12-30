@@ -10,9 +10,9 @@ STBY在原型上直接接3.3V，不接PB5。软件实现ARM/DISARM停车，不�
 
 ## 2. 参考链接及版本
 
-- [TspRosCar STM32底板源码](https://gitee.com/imhaozi/TspRosCar/tree/master/2.Firmware/RosCarBase)
+- 硬件原设计：imhaozi（立创账号 `32_haozi`）的[《泰山派ROS小车》](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)。原硬件页面标注 [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/)。本项目沿用底板的供电、电机驱动和编码器接线思路，增加 MPU6050，并改用 ESP32-S3 和 ROS 2 主机架构。
+- [TspRosCar STM32底板源码](https://gitee.com/imhaozi/TspRosCar/tree/master/2.Firmware/RosCarBase)（软件文件的许可另见下文）。
 - 核对commit：`64f53d8498ac2627431a8a10121ccecb82cc04e0`。
-- [原型硬件项目与原理图](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)
 - 同仓库 `2.Firmware/RosCarWs/src/base_ctrl_pkg/` 的launch参数。
 - [STM32F103C8资料](https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html)、RM0008；本地CubeMX 6.15.0器件数据库。
 

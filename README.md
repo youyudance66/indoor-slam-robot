@@ -28,4 +28,10 @@
 - **实车导航**：先准备匹配的底板和网关固件，配置 [ESP32 和上位机网络](esp32/README.md)，在 WSL 准备 Nav2、SLAM Toolbox、micro-ROS Agent 环境。环境就绪后使用 `start_web_nav.bat`；默认启动网页并启用动态避障。`/link-idle` 只采集链路状态。
 - **底板离线验证**：在 `stm32` 目录运行 `./tools/workflow.ps1 -Action Doctor` 检查编译工具，然后运行 `./tools/workflow.ps1 -Action Verify`。构建使用 `-Action Build -Configuration Debug`，组合发布和打包使用 `-Action Release`。
 
-仓库保留 ST HAL/CMSIS 自带的许可文件；底板的硬件参考和实现差异见[参考说明](stm32/docs/REFERENCE_NOTES.md)。课程报告、原始采集日志、预编译固件和本地部署配置留在原验收目录。
+## 底盘参考与致谢
+
+底盘电路参考 **imhaozi（立创账号 `32_haozi`）** 的[《泰山派ROS小车》](https://oshwhub.com/32_haozi/taishan-pie-ros-trolley)，主要参考了 STM32 底板的供电、TB6612FNG 电机驱动与编码器接线。感谢原作者分享设计。
+
+本项目在底板上增加 MPU6050，采用 ESP32-S3 作为网关，由电脑运行 ROS 2 建图、导航和网页控制。底板固件的复用范围及实现差异见[参考说明](stm32/docs/REFERENCE_NOTES.md)。原硬件项目页面标注 [CC BY-NC 3.0（署名－非商业性使用）](https://creativecommons.org/licenses/by-nc/3.0/)；这是原项目页面的许可标注。ST HAL/CMSIS 随附各自的许可文件。
+
+课程报告、原始采集日志、预编译固件和本地部署配置留在原验收目录。
